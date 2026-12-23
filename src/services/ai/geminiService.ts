@@ -622,28 +622,6 @@ ${checklist.join('\n')}
         : FULL_SYSTEM_INSTRUCTION_TEMPLATE
             .replace('{{FMS_CONTEXT}}', fmsBlock);
 
-    // RAG RETRIEVAL: Fetch extra context from uploaded PDFs
-    let ragContext = '';
-    try {
-      if (!sectionOnly && !searchWeb && currentMessage && currentMessage.trim().length > 3) {
-        console.log("🔍 Querying Vector DB for context...");
-        const ragController = new AbortController();
-        const ragTimeout = setTimeout(() => ragController.abort(), 30_000);
-        const ragResponse = await fetch('/api/rag-search', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: currentMessage }),
-          signal: ragController.signal,
-        }).finally(() => clearTimeout(ragTimeout));
-        if (ragResponse.ok) {
-          const ragData = await ragResponse.json();
-          ragContext = ragData.context || '';
-        }
-      }
-    } catch (e) {
-      console.warn('RAG Search failed:', e);
-    }
-
     // Generate dynamic list of valid skills for the prompt
     const validSkillsList = Object.keys(SKILL_REFERENCE_IMAGES).join(', ');
 
@@ -769,10 +747,6 @@ ${BACKSWING_ITEM5_RULE}
       }
     } else {
       // No pose data case already handled by initial systemInstruction value
-    }
-
-    if (ragContext) {
-      systemInstruction += `\n\n**ADDITIONAL RELEVANT KNOWLEDGE (From Uploaded Syllabus/PDF Documents):**\n${ragContext}\n\n*INSTRUCTION*: If this additional knowledge answers the user's question, prioritize it heavily and cite it.`;
     }
 
     // Construct the message parts (text + images)

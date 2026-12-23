@@ -18,7 +18,7 @@ No lint command is configured. Tests cover the pose-analysis maths (`src/service
 
 ## Architecture Overview
 
-**SG PE Syllabus Bot** is an AI assistant for Singapore PE teachers, combining RAG-based syllabus Q&A with real-time computer vision motion analysis. It's a full-stack app hosted entirely on Vercel: React frontend + Vercel serverless/edge functions as API proxies.
+**SG PE Syllabus Bot** is an AI assistant for Singapore PE teachers, combining syllabus Q&A with real-time computer vision motion analysis. It's a full-stack app hosted entirely on Vercel: React frontend + Vercel serverless/edge functions as API proxies.
 
 ### Request Flow
 
@@ -26,8 +26,6 @@ All LLM calls go through Vercel serverless functions (`/api/*.ts`) — these pro
 
 ```
 React (src/) → POST /api/gemini | /api/claude → LLM response
-React (src/) → POST /api/rag-search → Gemini embeddings + Supabase pgvector
-React (src/) → POST /api/upload-pdf → pdf-parse → Gemini embeddings → Supabase
 ```
 
 ### LLM Providers
@@ -36,8 +34,6 @@ React (src/) → POST /api/upload-pdf → pdf-parse → Gemini embeddings → Su
 |---|---|---|
 | `/api/gemini.ts` | Gemini 2.5 Flash | Primary Q&A + motion analysis |
 | `/api/claude.ts` | Claude Sonnet / Haiku (Anthropic) | Q&A, motion analysis, peer coaching |
-| `/api/rag-search.ts` | Gemini embeddings + Supabase PGVector | Semantic search |
-| `/api/upload-pdf.ts` | pdf-parse + Gemini embeddings | PDF ingestion pipeline |
 
 **Who may call which model** (`api/claude.ts`, `api/gemini.ts`):
 - `/api/claude` (paid) answers only a **signed-in teacher** (`Authorization: Bearer` Supabase token) or a **pupil with today's lesson pass** (`X-Lesson-*` headers built by `src/services/ai/aiAccess.ts`). Pupil calls are checked and counted by `pupil_ai_use()` (`supabase_ai_usage.sql`): automatic peer feedback 12 calls/pair (Haiku); Practice Station **1 analysis (Sonnet) + 5 questions (Haiku) per pupil per lesson** — a redo request adds none. The Practice Station shows what's left via `onPupilUsage` (`aiAccess.ts`). The server picks the model and caps `max_tokens` — never trust the body's `model`.
@@ -49,7 +45,7 @@ React (src/) → POST /api/upload-pdf → pdf-parse → Gemini embeddings → Su
 
 Dual-write pattern: localStorage (instant UX) + Supabase (cloud sync). On page load, localStorage is loaded first, then merged with Supabase data (Supabase is source of truth for authenticated users).
 
-- **Supabase tables**: `teacher_profiles`, `chat_sessions`, `chat_logs`, `document_chunks` (pgvector)
+- **Supabase tables**: `teacher_profiles`, `chat_sessions`, `chat_logs`
 - **Lessons**: `lessons` (`supabase_lessons.sql`) holds each planned lesson. Its `id` is what the class QR carries and keys `pair_sessions`, `pair_submissions` and Storage paths, so every lesson needs a fresh one. Which lesson is on the projector is per-device (localStorage).
 - **Pupil data is locked down** (`supabase_protect_pupil_data.sql`): pupil devices are not signed in and have **no direct access** to `pair_submissions` / `pair_sessions`. They must go through the `pupil_*` SECURITY DEFINER functions (`savePupilSubmission`, `fetchPupilSubmission`, `upsertPairCheckIn`, `fetchPlannedStudents`, `checkInByName` in `cloudSyncService.ts`). Teachers read/update/delete only rows with their own `teacher_id`. The `student-videos` bucket is private — play clips via `getPlayableVideoUrl()` (signed URL), never a public URL. Don't add `using (true)` policies back. Every pupil write also needs the **lesson pass** (`lessons.pupil_pass`, carried in the class QR, stored per lesson by `saveLessonPass`/`getLessonPass`) for a lesson dated **today in Singapore time** (`supabase_lesson_pass.sql`); the lesson's own `teacher_id` is used, never one sent by the device. Check-in and saving work also need the pair's **claim token** (`getOrCreatePairClaimToken`); only the lesson's own teacher may write without one (`supabase_pair_claim_required.sql`, run after `supabase_glow_grow.sql`; it replaces `pupil_check_in` and `pupil_save_submission`).
 - **Students** are unique per teacher, **class and index number** (`supabase_class_lists.sql`; index numbers restart in every class), matched in the app with `studentKey()` in `src/utils/classList.ts`. A student's optional `short_name` is the only name a pupil device may show; read it through `shortNameOf()`, which falls back to `suggestShortName()` (first word, skipping Muhammad/Mohd/Mohamed/Md/Nur/Nurul). On the Student Dashboard each class is a table (`ClassStudentTable.tsx`) where students are typed or pasted from Excel (`readPaste()` works out the columns) and checked with `checkRows()` before **Save N students**.
