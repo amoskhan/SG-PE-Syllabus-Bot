@@ -1,6 +1,7 @@
 import { supabase } from './db/supabaseClient';
 import { Student, SkillAnalysis } from '../types';
 import { savePupilSubmission, uploadClipWithinLimit } from './cloudSyncService';
+import { asVideo } from '../utils/clipType';
 import type { PairGlowGrowToSend } from '../utils/glowGrow';
 import { studentKey, type ClassListResult } from '../utils/classList';
 
@@ -194,7 +195,7 @@ export const uploadVideoToStorage = async (
     const path = `${teacherId}/${studentId}/${safeName}_${Date.now()}.${ext}`;
     const { error } = await supabase.storage
         .from('student-videos')
-        .upload(path, file, { cacheControl: '3600', upsert: false });
+        .upload(path, asVideo(file), { cacheControl: '3600', upsert: false });
     if (error) { console.error('uploadVideo error:', error); return null; }
     return path;
 };

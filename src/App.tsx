@@ -2170,7 +2170,7 @@ const App: React.FC = () => {
         // No model answered in time: the server's 20s per model, or the browser's 60s (#164)
         errorText = "⚠️ The AI took too long to answer. Please try again in a moment.";
       } else if (lower.includes('429') || lower.includes('rate') && lower.includes('limit')) {
-        errorText = "⚠️ You're sending messages too fast. Please wait a moment and try again.";
+        errorText = "⚠️ Too many questions at once, from you or others on the same Wi-Fi. Please wait a minute and try again.";
       } else if (lower.includes('quota') || lower.includes('resource_exhausted') || lower.includes('402')) {
         errorText = "⚠️ The AI service has reached its daily usage limit. Please try again later or switch to a different model.";
       } else if (lower.includes('safety') || lower.includes('blocked') || lower.includes('recitation')) {
