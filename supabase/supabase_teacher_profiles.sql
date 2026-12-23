@@ -105,6 +105,7 @@ create policy "Teachers read own student videos" on storage.objects
 
 alter table public.skill_analyses enable row level security;
 
+-- Replaced by supabase_own_student_records.sql; re-run that after this file.
 create policy "Teachers manage own analyses" on public.skill_analyses
   for all using (auth.uid() = teacher_id);
 

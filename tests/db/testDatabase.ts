@@ -28,6 +28,7 @@ const FILES = [
   'supabase_check_in_by_name',
   'supabase_teacher_note_seen',
   'supabase_pair_claim_required',
+  'supabase_own_student_records',
 ];
 
 const SUPABASE_STAND_IN = `
