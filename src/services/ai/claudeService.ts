@@ -17,7 +17,7 @@ const MODEL_SONNET = 'claude-sonnet-4-6';
 // ─── Tier 1: Short-Term Context Window ───────────────────────────────────────
 // Caps the number of history messages sent to Claude per request.
 // Keeps token usage predictable — the existing system prompt is already very
-// long (FMS checklists, rubrics, biomechanics data, RAG context).
+// long (FMS checklists, rubrics, biomechanics data).
 const SHORT_TERM_CONTEXT_WINDOW = 10;
 
 // ─── System Instructions (copied from geminiService.ts) ──────────────────────
@@ -592,29 +592,9 @@ REMINDER: The list above has ${checklist.length} items (1 through ${checklist.le
             systemInstruction = systemInstruction.replace('[[SKILL_CHOICES: Skill 1, Skill 2, Skill 3, Skill 4]]', '[[SKILL_CHOICES: ' + ALL_FMS_SKILLS.slice(0, 4).join(', ') + ']]',);
         }
 
-        // ── RAG retrieval ────────────────────────────────────────────────────
-        let ragContext = '';
-        // Skip RAG for short chip-selection messages that follow a [[SKILL_CHOICES]] routing prompt
+        // A short chip pick that answers a [[SKILL_CHOICES]] prompt needs no past-conversation memory
         const lastBotText = [...history].reverse().find(m => m.role === 'assistant')?.content || '';
         const isRoutingResponse = currentMessage.trim().length < 50 && lastBotText.includes('[[SKILL_CHOICES');
-        try {
-            if (!sectionOnly && !isRoutingResponse && currentMessage && currentMessage.trim().length > 3) {
-                const ragController = new AbortController();
-                const ragTimeout = setTimeout(() => ragController.abort(), 30_000);
-                const ragResponse = await fetch('/api/rag-search', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: currentMessage }),
-                    signal: ragController.signal,
-                }).finally(() => clearTimeout(ragTimeout));
-                if (ragResponse.ok) {
-                    const ragData = await ragResponse.json();
-                    ragContext = ragData.context || '';
-                }
-            }
-        } catch (e) {
-            console.warn('RAG Search failed:', e);
-        }
 
         const validSkillsList = Object.keys(SKILL_REFERENCE_IMAGES).join(', ');
 
@@ -753,10 +733,6 @@ ${BACKSWING_ITEM5_RULE}
                 // Silent fail — never crash the chat experience due to memory fetch
                 console.warn('Long-term memory fetch failed (silently skipped):', e);
             }
-        }
-
-        if (ragContext) {
-            systemInstruction += `\n\n**ADDITIONAL RELEVANT KNOWLEDGE (From Uploaded Syllabus/PDF Documents):**\n${ragContext}\n\n*INSTRUCTION*: If this additional knowledge answers the user's question, prioritize it heavily and cite it.`;
         }
 
         // ── Build Anthropic content blocks for current message ───────────────

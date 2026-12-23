@@ -15,7 +15,6 @@ import { computeVideoHash } from './services/videoAnalysisCache';
 
 import { poseDetectionService, measureBackswing, findStep, type PoseData, type ClipMotion } from './services/vision/poseDetectionService';
 import { parseDocument } from './services/documentService';
-import PdfUploaderModal from './components/admin/PdfUploaderModal';
 import RubricBuilderModal from './components/admin/RubricBuilderModal';
 import { ALL_FMS_SKILLS } from './data/fundamentalMovementSkillsData';
 import { useAuth } from './hooks/useAuth';
@@ -323,7 +322,6 @@ const App: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedModel, setSelectedModel] = useState<ModelId>('gemini');
   const [isDarkMode, setIsDarkMode] = useState(false);
-  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [isSkillSelectorOpen, setIsSkillSelectorOpen] = useState(false);
   const [isRubricBuilderOpen, setIsRubricBuilderOpen] = useState(false);
   const [showDashboard, setShowDashboard] = useState(false);
@@ -2732,17 +2730,6 @@ const App: React.FC = () => {
               </button>
             )}
             <button
-              onClick={() => setIsPdfModalOpen(true)}
-              className="hidden sm:flex px-3.5 py-2 rounded-xl border border-slate-200/50 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md text-slate-700 dark:text-slate-300 text-xs font-semibold items-center gap-2 hover:bg-slate-50 dark:hover:bg-zinc-800 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-sm cursor-pointer"
-              title="Add Syllabus PDF"
-            >
-              <svg className="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Add PDF</span>
-            </button>
-
-            <button
               onClick={() => setIsDarkMode(!isDarkMode)}
               className="hidden sm:block p-2 rounded-xl border border-slate-200/50 dark:border-zinc-800 bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md hover:bg-slate-50 dark:hover:bg-zinc-800 hover:scale-[1.02] active:scale-[0.98] transition-all text-slate-700 dark:text-slate-300 shadow-sm cursor-pointer text-xs"
             >
@@ -2979,11 +2966,6 @@ const App: React.FC = () => {
           </div>
         </div>
       </div>
-
-      <PdfUploaderModal
-        isOpen={isPdfModalOpen}
-        onClose={() => setIsPdfModalOpen(false)}
-      />
 
       <RubricBuilderModal
         isOpen={isRubricBuilderOpen}

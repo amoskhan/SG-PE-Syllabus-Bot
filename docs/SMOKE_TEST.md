@@ -333,6 +333,5 @@ is fine:
   eval set with teacher-assigned ground truth.
 - **The other LLM providers.** This exercises whichever is selected.
   Bedrock, OpenRouter and DeepSeek paths go untested.
-- **PDF upload / RAG ingestion**, offline mode, QR scanning, and rubric
-  building.
+- **Offline mode**, QR scanning, and rubric building.
 - **Load and concurrency.** A full class using it at once is untested.
