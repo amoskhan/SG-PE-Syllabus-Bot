@@ -5,6 +5,7 @@ import type { PlannedStudent } from "../utils/checkIn";
 import type { PairGlowGrowToSend } from "../utils/glowGrow";
 import { firstAttemptsToSend, mapRowToSubmission, recordGlowGrowToSend } from "../utils/pairWork";
 import { CLIP_TIME_LIMIT_MS, SAVE_TIME_LIMIT_MS, withinTimeLimit } from "../utils/timeLimit";
+import { asVideo } from "../utils/clipType";
 
 /**
  * Upload one pupil clip to the student-videos bucket, within its time limit
@@ -16,7 +17,7 @@ export async function uploadClipWithinLimit(
   options: { cacheControl?: string; upsert?: boolean; contentType?: string },
 ): Promise<{ error: { message: string } | null }> {
   try {
-    const { error } = await withinTimeLimit("clip upload", CLIP_TIME_LIMIT_MS, supabase.storage.from("student-videos").upload(path, blob, options));
+    const { error } = await withinTimeLimit("clip upload", CLIP_TIME_LIMIT_MS, supabase.storage.from("student-videos").upload(path, asVideo(blob), options));
     return { error };
   } catch (e) {
     return { error: { message: e instanceof Error ? e.message : String(e) } };
