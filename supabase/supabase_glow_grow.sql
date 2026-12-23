@@ -120,6 +120,7 @@ $$;
 -- Same as supabase_submission_lock.sql, plus glow_grow and the cleaning of a
 -- first attempt's own glowGrow. Returns
 -- 'ok' | 'claimed' | 'invalid_lesson' | 'locked'.
+-- Replaced by supabase_pair_claim_required.sql; re-run that after this file.
 create or replace function public.pupil_save_submission(p jsonb)
 returns text
 language plpgsql
