@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@google/genai": "^1.30.0",
+    "@google/genai": "^1.52.0",
     "@mediapipe/tasks-vision": "1.0.1",
     "@supabase/supabase-js": "^2.95.3",
     "@types/qrcode": "^1.5.6",
@@ -22,7 +22,7 @@
     "html2canvas": "^1.4.1",
     "html5-qrcode": "^2.3.8",
     "idb": "^8.0.3",
-    "jspdf": "^4.0.0",
+    "jspdf": "^4.2.1",
     "pdf-parse": "^2.4.5",
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
@@ -39,7 +39,7 @@
     "@vitejs/plugin-react": "^5.0.0",
     "fake-indexeddb": "^6.2.5",
     "typescript": "~5.8.2",
-    "vite": "^7.2.6",
+    "vite": "^7.3.8",
     "vitest": "^5.0.1"
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
