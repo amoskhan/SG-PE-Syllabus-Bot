@@ -27,7 +27,7 @@ export default async function handler(req: any, res: any) {
     // 1. Fetch all unsummarised analyses
     const { data: unsummarised, error: fetchError } = await supabase
         .from('skill_analyses')
-        .select('id, student_id, skill_name, proficiency_level, analysis_text, created_at, teacher_criteria, teacher_level, teacher_reviewed_at')
+        .select('id, student_id, teacher_id, skill_name, proficiency_level, analysis_text, created_at, teacher_criteria, teacher_level, teacher_reviewed_at')
         .eq('summarised', false)
         .order('created_at', { ascending: true });
 
@@ -45,18 +45,25 @@ export default async function handler(req: any, res: any) {
 
     const processedIds: string[] = [];
     const errors: string[] = [];
+    let skipped = 0;
 
-    for (const [key, analyses] of groups.entries()) {
+    for (const [key, group] of groups.entries()) {
         const [studentId, skillName] = key.split('::');
 
         // 3. Get student's current progress_summary for this skill
         const { data: studentRow } = await supabase
             .from('students')
-            .select('id, name, progress_summary')
+            .select('id, teacher_id, name, progress_summary')
             .eq('id', studentId)
             .single();
 
         if (!studentRow) continue;
+
+        // This job bypasses the row rules, so it checks for itself: only the
+        // student's own teacher's gradings count towards their summary.
+        const analyses = group.filter(a => a.teacher_id === studentRow.teacher_id);
+        skipped += group.length - analyses.length;
+        if (analyses.length === 0) continue;
 
         const existingSummary = studentRow.progress_summary?.[skillName] ?? null;
 
@@ -127,6 +134,7 @@ Be concise. This is injected into an AI grader's context, not shown to the teach
     return res.status(200).json({
         processed: processedIds.length,
         groups: groups.size,
+        skipped,
         errors,
     });
 }
