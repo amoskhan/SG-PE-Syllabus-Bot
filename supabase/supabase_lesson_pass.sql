@@ -89,6 +89,7 @@ as $$
 $$;
 
 -- Returns 'ok' | 'claimed' | 'invalid_lesson'
+-- Replaced by supabase_pair_claim_required.sql; re-run that after this file.
 create or replace function public.pupil_check_in(
   p_lesson_id   text,
   p_pass        text,
